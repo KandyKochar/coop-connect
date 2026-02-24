@@ -1,13 +1,13 @@
 export const signupPlaceholder = (req, res) => {
   res.json({
-    message: "Signup endpoint (placeholder) - will be implemented in Phase 2",
+    message: "Signup placeholder",
     received: req.body,
   });
 };
 
 export const loginPlaceholder = (req, res) => {
   res.json({
-    message: "Login endpoint (placeholder) - will be implemented in Phase 2",
+    message: "Login placeholder",
     received: req.body,
   });
 };

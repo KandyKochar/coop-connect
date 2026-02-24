@@ -7,7 +7,7 @@ export const listJobs = (req, res) => {
 
     export const createJobPlaceholder = (req, res) => {
     res.status(201).json({
-        message: "Create job (placeholder) - will save to MongoDB later",
+        message: "Creating job placeholder",
         received: req.body,
     });
 };
