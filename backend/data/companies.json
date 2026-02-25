@@ -1,0 +1,10 @@
+[
+    {
+        "company_id": "company_1",
+        "name": "Tech Company",
+        "website": "https://techcompany.com",
+        "industry": "Software Development",
+        "managed_by": "user_2",
+        "is_verified": true
+    }
+]

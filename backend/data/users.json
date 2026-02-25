@@ -1,0 +1,29 @@
+[
+    {
+        "user_id": "user_1",
+        "name": "John Doe",
+        "email": "n01839235@humber.ca",
+        "role": "STUDENT",
+        "is_active": true,
+        "created_at": "2026-01-10T02:14:34.436Z",
+        "password_hash": "$2y$12$4Umg0rCJwMswRw/l.SwH..."
+    },
+    {
+        "user_id": "user_2",
+        "name": "Jane Doe",
+        "email": "jane.smith@techcompany.com",
+        "role": "EMPLOYER",
+        "is_active": true,
+        "created_at": "2026-01-13T10:00:00.000Z",
+        "password_hash": "$9y$1a$4Umg0rCJwMswRw/l.SwH..."
+    },
+    {
+        "user_id": "user_3",
+        "name": "Joanna McLean",
+        "email": "joanna.mclean@humber.ca",
+        "role": "ADMIN",
+        "is_active": true,
+        "created_at": "2026-01-01T00:00:00.000Z",
+        "password_hash": "$Ay$12$4Umg0rCJwMswRw/l.SwH..."
+    }
+]
