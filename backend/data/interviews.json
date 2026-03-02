@@ -1,0 +1,10 @@
+[
+    {
+        "interview_id": "interview_1",
+        "application_id": "application_1",
+        "interview_date": "2026-02-13T09:00:00Z",
+        "interview_type": "VIRTUAL",
+        "meeting_link": "https://zoom.com/j/12345",
+        "status": "SCHEDULED"
+    }
+]
