@@ -1,0 +1,10 @@
+[
+    {
+        "profile_id": "profile_1",
+        "user_id": "user_1",
+        "program": "Computer Programming",
+        "skills": ["JavaScript", "HTML", "CSS", "Node.js", "Next.js", "Oracle SQL", "API Design"],
+        "resume_url": "https://example.com/resumes/user_2515.pdf",
+        "bio": "Third semester Computer Programming student looking for full-stack development roles"
+    }
+]
