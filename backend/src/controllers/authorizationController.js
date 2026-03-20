@@ -1,105 +1,125 @@
-import bcrypt from 'bcryptjs';
-import fs from 'fs';
 import jwt from 'jsonwebtoken';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import User from '../models/User.js';
+import config from '../config.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-const USERS_FILE = path.join(__dirname, '../../data/users.json');
-
-const readUsers = () => {
-  const data = fs.readFileSync(USERS_FILE, 'utf8');
-  return JSON.parse(data);
-};
-
-const writeUsers = (users) => {
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 4));
-};
-
+/**
+ * User Signup Controller
+ * Creates a new user account in MongoDB
+ */
 export const signupPlaceholder = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    const users = readUsers();
-    
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Please provide name, email, and password"
+      });
+    }
+
     // Check if user already exists
-    if (users.find(u => u.email === email)) {
+    const existingUser = await User.findByEmail(email);
+    if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // Hash password
-    const password_hash = await bcrypt.hash(password, 12);
-
-    // Create new user
-    const newUser = {
-      user_id: `user_${Date.now()}`,
+    // Create new user (password will be hashed by pre-save middleware)
+    const newUser = new User({
       name,
       email,
+      password_hash: password, // Will be hashed by pre-save hook
       role: role || 'STUDENT',
-      is_active: true,
-      created_at: new Date().toISOString(),
-      password_hash
-    };
+      is_active: true
+    });
 
-    users.push(newUser);
-    writeUsers(users);
+    // Save user to database
+    await newUser.save();
 
     res.status(201).json({
       message: "User created successfully",
       user: {
-        id: newUser.user_id,
+        id: newUser._id,
         name: newUser.name,
         email: newUser.email,
         role: newUser.role
       }
     });
   } catch (error) {
+    console.error('Signup error:', error);
+
+    // Handle validation errors
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(err => err.message);
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: messages
+      });
+    }
+
+    // Handle duplicate key error (email already exists)
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "User already exists" });
+    }
+
     res.status(500).json({ message: "Signup failed", error: error.message });
   }
 };
 
+/**
+ * User Login Controller
+ * Authenticates user and returns JWT token
+ */
 export const loginPlaceholder = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const users = readUsers();
-    const user = users.find(u => u.email === email);
+    // Validate required fields
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Please provide email and password"
+      });
+    }
 
+    // Find user by email
+    const user = await User.findByEmail(email);
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    // Verify password
-    const isValidPassword = await bcrypt.compare(password, user.password_hash);
-    
+    // Check if user is active
+    if (!user.is_active) {
+      return res.status(401).json({ message: "Account is deactivated" });
+    }
+
+    // Verify password using instance method
+    const isValidPassword = await user.comparePassword(password);
+
     if (!isValidPassword) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
     // Generate JWT token
     const token = jwt.sign(
-      { 
-        userId: user.user_id, 
-        email: user.email, 
-        role: user.role 
+      {
+        userId: user._id,
+        email: user.email,
+        role: user.role
       },
-      JWT_SECRET,
+      config.jwtSecret,
       { expiresIn: '7d' }
     );
 
     res.json({
       token,
       user: {
-        id: user.user_id,
+        id: user._id,
         name: user.name,
         email: user.email,
         role: user.role
       }
     });
   } catch (error) {
+    console.error('Login error:', error);
     res.status(500).json({ message: "Login failed", error: error.message });
   }
 };
