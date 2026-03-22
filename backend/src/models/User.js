@@ -54,19 +54,18 @@ const userSchema = new mongoose.Schema(
  * Pre-save middleware to hash password before saving
  * Only hashes if password is modified
  */
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
     // Only hash the password if it has been modified (or is new)
     if (!this.isModified('password_hash')) {
-        return next();
+        return;
     }
 
     try {
         // Generate salt and hash password
         const salt = await bcrypt.genSalt(12);
         this.password_hash = await bcrypt.hash(this.password_hash, salt);
-        next();
     } catch (error) {
-        next(error);
+        throw error;
     }
 });
 
