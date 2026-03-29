@@ -1,14 +1,18 @@
 import express from "express";
-import { listApplications, createApplicationPlaceholder } from "../controllers/applicationController.js";
+import {
+    listApplications,
+    createApplication,
+    updateApplicationStatus,
+    getApplicationStatusHistory
+} from "../controllers/applicationController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-// Protects the GET route so that students and employers only see what they own
-router.get("/", protect, listApplications);
-
-// Only Students are authorized to apply for jobs 
-router.post("/", protect, authorize('STUDENT'), createApplicationPlaceholder);
+router.get("/", protect, listApplications); // Protects the GET route so that students and employers only see what they own
+router.post("/", protect, authorize("STUDENT"), createApplication); // Only Students are authorized to apply for jobs 
+router.patch("/:applicationId/status", protect, authorize("EMPLOYER"), updateApplicationStatus);
+router.get("/:applicationId/history", protect, getApplicationStatusHistory);
 
 export default router;
