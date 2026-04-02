@@ -51,26 +51,26 @@ const Applications = () => {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Job ID</th>
-                {user?.role !== 'STUDENT' && <th>Student</th>}
+                <th>Job Title</th>
+                {user?.role !== 'STUDENT' && <th>Student Name</th>}
                 <th>Status</th>
-                <th>Actions</th>
+                <th>Applied On</th>
               </tr>
             </thead>
             <tbody>
               {applications.map((app) => (
-                <tr key={app.id}>
-                  <td>{app.id}</td>
-                  <td>{app.jobId}</td>
-                  {user?.role !== 'STUDENT' && <td>{app.studentName}</td>}
+                <tr key={app._id}>
+                  <td>{app._id.substring(app._id.length - 6)}</td> {/* Shortened ID for UI */}
+                  <td>{app.job_id?.title || 'N/A'}</td>
+                  {user?.role !== 'STUDENT' && (
+                    <td>{app.student_id?.name || 'N/A'}</td>
+                  )}
                   <td>
                     <span className={getStatusClass(app.status)}>
                       {app.status}
                     </span>
                   </td>
-                  <td>
-                    <button className="btn-link">View Details</button>
-                  </td>
+                  <td>{new Date(app.applied_at).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -82,4 +82,3 @@ const Applications = () => {
 };
 
 export default Applications;
-

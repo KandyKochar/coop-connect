@@ -38,6 +38,29 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            
+            {/* Route for Creating Jobs (Employer Only) */}
+            <Route
+              path="/jobs/create"
+              element={
+                <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                   {/* Replace "Jobs" with a CreateJob component once it's built */}
+                  <Jobs /> 
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Route for Applying to Jobs (Student Only) */}
+            <Route
+              path="/jobs/:id/apply"
+              element={
+                <ProtectedRoute allowedRoles={['STUDENT']}>
+                   {/* Replace "Applications" with an ApplyForm component once it's built */}
+                  <Applications /> 
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/applications"
               element={
@@ -58,4 +81,3 @@ function App() {
 }
 
 export default App;
-

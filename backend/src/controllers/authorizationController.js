@@ -1,4 +1,6 @@
 import User from "../models/User.js";
+import Student from "../models/Student.js";
+import Employer from "../models/Employer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import config from "../config.js";
@@ -17,20 +19,35 @@ export const register = async (req, res) => {
             return res.status(400).json({ message: "User already exists" });
         }
 
-        // Create the user
+        // Create the User (Auth Data)
         const newUser = new User({
             name,
             email,
             password_hash: password, 
-            role,
+            role: role.toUpperCase(),
             is_active: true
         });
 
-        await newUser.save();
-        res.status(201).json({ message: "Registration successful" });
+        const savedUser = await newUser.save();
+
+        // Create the Profile based on role
+        if (savedUser.role === 'STUDENT') {
+            await Student.create({
+                user: savedUser._id,
+                fullName: name,
+                program: "Not Assigned" // Placeholder for Phase III form updates
+            });
+        } else if (savedUser.role === 'EMPLOYER') {
+            await Employer.create({
+                user: savedUser._id,
+                companyName: `${name}'s Company` // Placeholder name
+            });
+        }
+
+        res.status(201).json({ message: "Registration successful. Profile created." });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ message: "Server error" });
+        res.status(500).json({ message: "Server error during registration" });
     }
 };
 
@@ -68,6 +85,7 @@ export const login = async (req, res) => {
             token,
             user: { 
                 id: user._id, 
+                name: user.name,
                 email: user.email, 
                 role: user.role 
             }

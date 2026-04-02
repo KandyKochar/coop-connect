@@ -1,12 +1,27 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-const employerSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User"
+const employerSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    },
+    companyName: { 
+      type: String, 
+      required: true 
+    },
+    industry: { 
+      type: String 
+    },
+    location: { 
+      type: String 
+    },
+    contact_email: { 
+      type: String 
+    }
   },
-  companyName: String,
-  location: String
-});
+  { timestamps: true }
+);
 
-module.exports = mongoose.model("Employer", employerSchema);
+export default mongoose.model("Employer", employerSchema);

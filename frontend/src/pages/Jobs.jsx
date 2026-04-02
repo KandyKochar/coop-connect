@@ -46,12 +46,10 @@ const Jobs = () => {
           <p>No job postings available at the moment.</p>
         ) : (
           jobs.map((job) => (
-            <div key={job.job_id} className="job-card">
+            <div key={job._id} className="job-card">
               <h3>{job.title}</h3>
-              <p className="job-type">{job.job_type}</p>
               <p className="job-description">{job.description}</p>
               <div className="job-details">
-                <span>Positions: {job.positions_available}</span>
                 <span>Deadline: {new Date(job.deadline).toLocaleDateString()}</span>
                 <span className={`status ${job.status.toLowerCase()}`}>
                   {job.status}
@@ -60,14 +58,14 @@ const Jobs = () => {
               <div className="job-requirements">
                 <strong>Requirements:</strong>
                 <ul>
-                  {job.requirements.map((req, index) => (
+                  {job.requirements && job.requirements.map((req, index) => (
                     <li key={index}>{req}</li>
                   ))}
                 </ul>
               </div>
               {user?.role === 'STUDENT' && job.status === 'ACTIVE' && (
                 <button
-                  onClick={() => handleApply(job.job_id)}
+                  onClick={() => handleApply(job._id)}
                   className="btn-primary"
                 >
                   Apply Now
@@ -82,4 +80,3 @@ const Jobs = () => {
 };
 
 export default Jobs;
-

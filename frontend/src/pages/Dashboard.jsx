@@ -10,6 +10,13 @@ const Dashboard = () => {
     navigate('/login');
   };
 
+  // Determine the label for the applications button based on role
+  const getApplicationsLabel = () => {
+    if (user?.role === 'EMPLOYER') return 'Manage Applications';
+    if (user?.role === 'ADMIN') return 'System Applications';
+    return 'My Applications'; // Default for Students
+  };
+
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
@@ -28,9 +35,13 @@ const Dashboard = () => {
           <button onClick={() => navigate('/jobs')} className="nav-btn">
             Job Postings
           </button>
+          
+          {/* Dynamic label based on user role  */}
           <button onClick={() => navigate('/applications')} className="nav-btn">
-            My Applications
+            {getApplicationsLabel()}
           </button>
+
+          {/* Role-restricted button for Employers  */}
           {user?.role === 'EMPLOYER' && (
             <button onClick={() => navigate('/jobs/create')} className="nav-btn">
               Post a Job
@@ -53,4 +64,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-
