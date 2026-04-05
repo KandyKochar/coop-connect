@@ -3,8 +3,7 @@ import mongoose from "mongoose";
 const jobPostingSchema = new mongoose.Schema(
     {
         employer_id: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
+            type: mongoose.Schema.Types.Mixed,
             required: true
         },
         title: {

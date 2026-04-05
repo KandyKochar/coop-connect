@@ -19,6 +19,7 @@ A full-stack application for managing co-op placements with role-based authentic
 co-op-website/
 ├── backend/            # Express API, Mongoose Models, JWT Middleware
 ├── frontend/           # React SPA, AuthContext, Protected Routes
+├── keycloak/           # Contains realm-export.json for SSO setup
 ├── start-app.bat       # Windows automation script
 └── README.md
 ```
@@ -31,8 +32,20 @@ Add the following variables to the file:
 - `MONGODB_URI=mongodb://localhost:27017/coop-tracker` (or your Atlas URI)
 - `JWT_SECRET=your_random_secret_string_here`
 - `PORT=3000`
+- `KC_URL=http://localhost:8080`
+- `KC_REALM=coop-tracker-realm`
+- `KC_CLIENT_ID=coop-tracker-app`
 
-### 2. Installation & Launch
+### 2. Keycloak Setup
+To evaluate the delegated authentication:
+1. **Install Keycloak:** Download and unzip Keycloak to `C:\Keycloak`
+2. **Import Realm:**
+- Launch Keycloak using the `start-app.bat` or `kc.bat start-dev`
+- Log into the Admin console at `http://localhost:8080`
+- Go to Manage Realms -> Create Realm -> Browse and select the keycloak/realm-export.json file provided in this repository.
+3. **Create Test User:** Inside the coop-tracker-realm, create a user and assign them the STUDENT or EMPLOYER role in the Role Mapping tab to test delegated access.
+
+### 3. Installation & Launch
 
 #### Option A: Automated (Windows Only)
 Run the root-level script to install dependencies and start both servers:

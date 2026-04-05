@@ -8,7 +8,7 @@ echo ============================================
 echo.
 
 :: 1. Install Backend Dependencies
-echo [1/4] Verifying Backend Packages (Express, Mongoose, JWT)... 
+echo [1/5] Verifying Backend Packages... 
 cd backend
 call npm install
 cd ..
@@ -16,7 +16,7 @@ echo ✅ Backend dependencies successfully installed.
 echo.
 
 :: 2. Install Frontend Dependencies
-echo [2/4] Verifying Frontend Packages (React, Vite, Axios)...
+echo [2/5] Verifying Frontend Packages...
 cd frontend
 call npm install
 cd ..
@@ -24,17 +24,23 @@ echo ✅ Frontend dependencies successfully installed.
 echo.
 
 echo ============================================
-echo   Launching Servers
+echo   Launching Systems
 echo ============================================
 echo.
 
-:: 3. Start the Backend API
-echo [3/4] Launching Backend API...
+:: 3. Start Keycloak (Standalone Instance)
+:: Note: Assumes Keycloak is installed in C:\Keycloak
+echo [3/5] Launching Keycloak Server...
+start "Keycloak Auth" cmd /k "cd C:\Keycloak\bin && kc.bat start-dev"
+
+:: 4. Start the Backend API
+timeout /t 5 /nobreak > nul
+echo [4/5] Launching Backend API...
 start "Backend API" cmd /k "cd backend && node server.js"
 
-:: 4. Start the Frontend (Vite)
+:: 5. Start the Frontend (Vite)
 timeout /t 3 /nobreak > nul
-echo [4/4] Launching Frontend (Vite)...
+echo [5/5] Launching Frontend (Vite)...
 start "Frontend (Vite)" cmd /k "cd frontend && npm run dev"
 
 echo.
