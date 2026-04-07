@@ -42,8 +42,8 @@ To evaluate the delegated authentication:
 2. **Import Realm:**
 - Launch Keycloak using the `start-app.bat` or `kc.bat start-dev`
 - Log into the Admin console at `http://localhost:8080`
-- Go to Manage Realms -> Create Realm -> Browse and select the keycloak/realm-export.json file provided in this repository.
-3. **Create Test User:** Inside the coop-tracker-realm, create a user and assign them the STUDENT or EMPLOYER role in the Role Mapping tab to test delegated access.
+- Go to Manage Realms -> Create Realm -> Browse and select the `keycloak/realm-export.json` file provided in this repository.
+3. **Create Test User:** Inside the coop-tracker-realm, create a user and assign them the **STUDENT**, **EMPLOYER** or **ADMIN** role in the Role Mapping tab to test delegated access.
 
 ### 3. Installation & Launch
 
