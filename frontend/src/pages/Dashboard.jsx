@@ -53,8 +53,12 @@ const Dashboard = () => {
           <h2>Dashboard</h2>
           <div className="stats-grid">
             <div className="stat-card">
-              <h3>Quick Stats</h3>
-              <p>View your activity summary here</p>
+              <h3>{user?.role === 'STUDENT' ? 'Student Portal' : 'Portal Overview'}</h3>
+              <p>
+                {user?.role === 'STUDENT'
+                  ? 'Browse active jobs, apply to positions, and track your application progress.'
+                  : 'Manage your account activity here.'}
+              </p>
             </div>
           </div>
         </div>

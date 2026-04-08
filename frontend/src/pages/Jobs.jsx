@@ -35,7 +35,7 @@ const Jobs = () => {
   return (
     <div className="jobs-container">
       <header className="page-header">
-        <h1>Job Postings</h1>
+        <h1>{user?.role === 'STUDENT' ? 'Available Job Postings' : 'Job Postings'}</h1>
         <button onClick={() => navigate('/dashboard')} className="btn-secondary">
           Back to Dashboard
         </button>

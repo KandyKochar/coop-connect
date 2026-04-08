@@ -1,56 +1,25 @@
 import apiClient from './api';
 
 const applicationService = {
-  // Get all applications (filtered by user role on backend)
   getAllApplications: async () => {
-    try {
-      const response = await apiClient.get('/applications');
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error.message;
-    }
+    const response = await apiClient.get('/applications');
+    return response.data;
   },
 
-  // Get application by ID
-  getApplicationById: async (applicationId) => {
-    try {
-      const response = await apiClient.get(`/applications/${applicationId}`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error.message;
-    }
-  },
-
-  // Create new application (STUDENT only)
   createApplication: async (applicationData) => {
-    try {
-      const response = await apiClient.post('/applications', applicationData);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error.message;
-    }
+    const response = await apiClient.post('/applications', applicationData);
+    return response.data;
   },
 
-  // Update application status (EMPLOYER/STUDENT)
-  updateApplication: async (applicationId, updateData) => {
-    try {
-      const response = await apiClient.put(`/applications/${applicationId}`, updateData);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error.message;
-    }
+  updateApplicationStatus: async (applicationId, updateData) => {
+    const response = await apiClient.patch(`/applications/${applicationId}/status`, updateData);
+    return response.data;
   },
 
-  // Delete application
-  deleteApplication: async (applicationId) => {
-    try {
-      const response = await apiClient.delete(`/applications/${applicationId}`);
-      return response.data;
-    } catch (error) {
-      throw error.response?.data || error.message;
-    }
-  },
+  getApplicationHistory: async (applicationId) => {
+    const response = await apiClient.get(`/applications/${applicationId}/history`);
+    return response.data;
+  }
 };
 
 export default applicationService;
-

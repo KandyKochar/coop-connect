@@ -14,7 +14,7 @@ const jobService = {
   // Get job by ID
   getJobById: async (jobId) => {
     try {
-      const response = await apiClient.get(`/jobs/${jobId}`);
+      const response = await api.get(`/jobs/${id}`);
       return response.data;
     } catch (error) {
       throw error.response?.data || error.message;

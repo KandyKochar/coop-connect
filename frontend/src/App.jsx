@@ -8,6 +8,7 @@ import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Jobs from './pages/Jobs';
 import Applications from './pages/Applications';
+import ApplyJob from './pages/ApplyJob';
 
 import './App.css';
 
@@ -55,8 +56,7 @@ function App() {
               path="/jobs/:id/apply"
               element={
                 <ProtectedRoute allowedRoles={['STUDENT']}>
-                   {/* Replace "Applications" with an ApplyForm component once it's built */}
-                  <Applications /> 
+                  <ApplyJob />
                 </ProtectedRoute>
               }
             />
