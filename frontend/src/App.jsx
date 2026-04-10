@@ -9,6 +9,10 @@ import Dashboard from './pages/Dashboard';
 import Jobs from './pages/Jobs';
 import Applications from './pages/Applications';
 import ApplyJob from './pages/ApplyJob';
+import EmployerDashboard from './pages/EmployerDashboard';
+import CreateJob from './pages/CreateJob';
+import ManageJobs from './pages/ManageJobs';
+import Applicants from './pages/Applicants';
 
 import './App.css';
 
@@ -21,6 +25,8 @@ function App() {
             {/* Public Routes */}
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/employer/login" element={<Login mode="employer" />} />
+            <Route path="/employer/signup" element={<Signup mode="employer" />} />
 
             {/* Protected Routes */}
             <Route
@@ -42,11 +48,42 @@ function App() {
             
             {/* Route for Creating Jobs (Employer Only) */}
             <Route
-              path="/jobs/create"
+              path="/employer/dashboard"
               element={
                 <ProtectedRoute allowedRoles={['EMPLOYER']}>
-                   {/* Replace "Jobs" with a CreateJob component once it's built */}
-                  <Jobs /> 
+                  <EmployerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/employer/jobs/create"
+              element={
+                <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                  <CreateJob />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/employer/jobs/:jobId/edit"
+              element={
+                <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                  <CreateJob />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/employer/jobs"
+              element={
+                <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                  <ManageJobs />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/employer/jobs/:jobId/applicants"
+              element={
+                <ProtectedRoute allowedRoles={['EMPLOYER']}>
+                  <Applicants />
                 </ProtectedRoute>
               }
             />

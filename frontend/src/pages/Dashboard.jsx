@@ -1,9 +1,13 @@
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  if (user?.role === 'EMPLOYER') {
+    return <Navigate to="/employer/dashboard" replace />;
+  }
 
   const handleLogout = () => {
     logout();

@@ -2,17 +2,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const Login = () => {
+const Login = ({ mode = 'default' }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { user, login, loginWithKeycloak } = useAuth(); 
   const navigate = useNavigate();
+  const isEmployerMode = mode === 'employer';
 
   useEffect(() => {
     if (user) {
-      navigate('/dashboard');
+      navigate(user.role === 'EMPLOYER' ? '/employer/dashboard' : '/dashboard');
     }
   }, [user, navigate]);
 
@@ -22,7 +23,13 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await login({ email, password });
+      const response = await login({ email, password });
+
+      if (isEmployerMode && response.user?.role !== 'EMPLOYER') {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+        throw new Error('This login page is for employer accounts only.');
+      }
     } catch (err) {
       setError(err.message || 'Failed to login');
     } finally {
@@ -31,9 +38,17 @@ const Login = () => {
   };
 
   return (
-    <div className="login-container">
+    <div className={`login-container ${isEmployerMode ? 'employer-auth-page' : ''}`}>
       <div className="login-card">
-        <h2>Login to Co-op Tracker</h2>
+        <div className="auth-heading">
+          <span className="auth-kicker">{isEmployerMode ? 'Employer Portal' : 'Co-op Tracker'}</span>
+          <h2>{isEmployerMode ? 'Employer login' : 'Login to Co-op Tracker'}</h2>
+          <p>
+            {isEmployerMode
+              ? 'Access your hiring dashboard, manage job postings, and review applicants.'
+              : 'Sign in to browse jobs, apply for placements, and track your progress.'}
+          </p>
+        </div>
         {error && <div className="error-message">{error}</div>}
         
         <form onSubmit={handleSubmit}>
@@ -54,33 +69,33 @@ const Login = () => {
             />
           </div>
           <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? 'Logging in...' : isEmployerMode ? 'Login as Employer' : 'Login'}
           </button>
         </form>
 
-        <div className="divider" style={{ margin: '20px 0', textAlign: 'center' }}>
+        <div className="divider">
             <span>OR</span>
         </div>
 
         <button 
           onClick={loginWithKeycloak} 
           className="btn-secondary keycloak-btn"
-          style={{ 
-            width: '100%', 
-            padding: '10px', 
-            backgroundColor: '#2c3e50', 
-            color: 'white', 
-            border: 'none', 
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
         >
           Login with Student/Employer SSO
         </button>
 
-        <p className="signup-link" style={{ marginTop: '20px', textAlign: 'center' }}>
-          Don't have an account? <Link to="/signup">Sign up</Link>
+        <p className="signup-link">
+          Don't have an account?{' '}
+          <Link to={isEmployerMode ? '/employer/signup' : '/signup'}>
+            {isEmployerMode ? 'Create an employer account' : 'Sign up'}
+          </Link>
         </p>
+
+        {isEmployerMode && (
+          <p className="auth-alt-link">
+            Looking for student access? <Link to="/login">Go to the general login page</Link>
+          </p>
+        )}
       </div>
     </div>
   );

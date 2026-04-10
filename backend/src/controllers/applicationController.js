@@ -1,19 +1,68 @@
 import Application from "../models/Application.js";
 import JobPosting from "../models/JobPosting.js";
 import ApplicationStatusHistory from "../models/ApplicationStatusHistory.js";
+import User from "../models/User.js";
+import mongoose from "mongoose";
 
 export const listApplications = async (req, res) => {
     try {
         let applications;
+        const { jobId } = req.query;
 
         if (req.user.role === "STUDENT") {
             applications = await Application.find({ student_id: req.user.id }).populate("job_id");
         } else if (req.user.role === "EMPLOYER") {
             const jobs = await JobPosting.find({ employer_id: req.user.id });
             const jobIds = jobs.map(job => job._id);
-            applications = await Application.find({ job_id: { $in: jobIds } }).populate("job_id student_id");
+            const filters = { job_id: { $in: jobIds } };
+
+            if (jobId) {
+                const ownsRequestedJob = jobIds.some(id => id.toString() === jobId);
+                if (!ownsRequestedJob) {
+                    return res.status(403).json({ message: "Not authorized to view applicants for this job" });
+                }
+                filters.job_id = jobId;
+            }
+
+            const applicationDocs = await Application.find(filters).populate("job_id");
+            const studentIds = [
+                ...new Set(applicationDocs.map((application) => application.student_id?.toString()).filter(Boolean))
+            ];
+            const validStudentIds = studentIds.filter((id) => mongoose.Types.ObjectId.isValid(id));
+            const students = await User.find({ _id: { $in: validStudentIds } }).select("name email");
+            const studentMap = new Map(
+                students.map((student) => [student._id.toString(), student])
+            );
+
+            applications = applicationDocs.map((application) => {
+                const appObject = application.toObject();
+                appObject.student_id = studentMap.get(application.student_id?.toString()) || {
+                    _id: application.student_id,
+                    name: "Student",
+                    email: "Unavailable"
+                };
+                return appObject;
+            });
         } else {
-            applications = await Application.find().populate("job_id student_id");
+            const applicationDocs = await Application.find().populate("job_id");
+            const studentIds = [
+                ...new Set(applicationDocs.map((application) => application.student_id?.toString()).filter(Boolean))
+            ];
+            const validStudentIds = studentIds.filter((id) => mongoose.Types.ObjectId.isValid(id));
+            const students = await User.find({ _id: { $in: validStudentIds } }).select("name email");
+            const studentMap = new Map(
+                students.map((student) => [student._id.toString(), student])
+            );
+
+            applications = applicationDocs.map((application) => {
+                const appObject = application.toObject();
+                appObject.student_id = studentMap.get(application.student_id?.toString()) || {
+                    _id: application.student_id,
+                    name: "Student",
+                    email: "Unavailable"
+                };
+                return appObject;
+            });
         }
 
         res.status(200).json(applications);

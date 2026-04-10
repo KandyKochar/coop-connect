@@ -1,8 +1,8 @@
 import apiClient from './api';
 
 const applicationService = {
-  getAllApplications: async () => {
-    const response = await apiClient.get('/applications');
+  getAllApplications: async (params = {}) => {
+    const response = await apiClient.get('/applications', { params });
     return response.data;
   },
 
