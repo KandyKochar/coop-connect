@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import EmployerLayout from '../components/EmployerLayout';
 import applicationService from '../services/applicationService';
 import jobService from '../services/jobService';
+import { getApplications } from "../api/api";
 
 const statusOptions = {
   SUBMITTED: ['SHORTLISTED', 'REJECTED'],

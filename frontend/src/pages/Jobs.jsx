@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import jobService from '../services/jobService';
 import { useAuth } from '../context/AuthContext';
+import { getJobs } from "../api/api";
 
 const Jobs = () => {
   const [jobs, setJobs] = useState([]);
@@ -11,19 +11,19 @@ const Jobs = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchJobs();
-  }, []);
+  fetchJobs();
+}, []);
 
-  const fetchJobs = async () => {
-    try {
-      const data = await jobService.getAllJobs();
-      setJobs(data);
-    } catch (err) {
-      setError(err.message || 'Failed to fetch jobs');
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchJobs = async () => {
+  try {
+    const data = await getJobs();
+    setJobs(data);
+  } catch (err) {
+    setError(err.message || 'Failed to fetch jobs');
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleApply = (jobId) => {
     navigate(`/jobs/${jobId}/apply`);

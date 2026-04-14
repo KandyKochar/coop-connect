@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import Keycloak from 'keycloak-js';
 import authService from '../services/authService';
+import { loginUser } from "../api/api";
 
 // Create React context for authentication
 const AuthContext = createContext(null);
@@ -54,10 +55,18 @@ export const AuthProvider = ({ children }) => {
 
   // Local login
   const login = async (credentials) => {
-    const data = await authService.login(credentials);
-    setUser(data.user);
-    return data;
-  };
+  const data = await loginUser(credentials);
+
+  localStorage.setItem("token", data.token);
+  localStorage.setItem("role", data.user.role);
+
+  setUser({
+    token: data.token,
+    role: data.user.role
+  });
+
+  return data;
+};
 
   // Logout handling for both Keycloak and local users
   const logout = () => {
