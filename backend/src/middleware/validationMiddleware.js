@@ -27,7 +27,7 @@ const checkStudentOwnApplication = async (req, res, next) => {
       return res.status(404).json({ message: "Application not found" });
     }
 
-    if (application.student.toString() !== req.user.id) {
+    if (application.student_id.toString() !== req.user.id) {
       return res.status(403).json({ message: "Not allowed" });
     }
 
@@ -45,7 +45,7 @@ const checkEmployerOwnPosting = async (req, res, next) => {
       return res.status(404).json({ message: "Job not found" });
     }
 
-    if (job.employer.toString() !== req.user.id) {
+    if (job.employer_id.toString() !== req.user.id) {
       return res.status(403).json({ message: "Not allowed" });
     }
 

@@ -3,17 +3,14 @@ import Keycloak from 'keycloak-js';
 import authService from '../services/authService';
 import { loginUser } from "../api/api";
 
-// Create React context for authentication
 const AuthContext = createContext(null);
 
-// Initialize Keycloak client
 const keycloak = new Keycloak({
-  url: 'http://localhost:8080',
-  realm: 'coop-tracker-realm',
-  clientId: 'coop-tracker-app'
+  url: import.meta.env.VITE_KC_URL || 'http://localhost:8080',
+  realm: import.meta.env.VITE_KC_REALM || 'coop-tracker-realm',
+  clientId: import.meta.env.VITE_KC_CLIENT_ID || 'coop-tracker-app'
 });
 
-// Provider component to wrap the app and manage authentication state
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,12 +29,13 @@ export const AuthProvider = ({ children }) => {
           localStorage.setItem('authToken', keycloak.token);
           setUser(kcUser);
         } else {
-          // Check for local user session
-          const localUser = JSON.parse(localStorage.getItem('user'));
-          if (localUser) setUser(localUser);
+          const savedUser = localStorage.getItem('user');
+          if (savedUser) {
+            setUser(JSON.parse(savedUser));
+          }
         }
       } catch (e) {
-        console.error("KC Init Error", e);
+        console.error("Authentication Initialization Error:", e);
       } finally {
         setLoading(false);
       }
@@ -45,7 +43,6 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  // Trigger Keycloak login
   const loginWithKeycloak = () => keycloak.login();
 
   const signup = async (userData) => {
@@ -53,32 +50,39 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  // Local login
   const login = async (credentials) => {
-  const data = await loginUser(credentials);
+    try {
+      const data = await loginUser(credentials);
+      
+      const localUser = {
+        id: data.user.id || data.user._id,
+        name: data.user.name || data.user.full_name || data.user.email,
+        role: data.user.role,
+        isKeycloak: false
+      };
 
-  localStorage.setItem("token", data.token);
-  localStorage.setItem("role", data.user.role);
+      localStorage.setItem("authToken", data.token);
+      localStorage.setItem("user", JSON.stringify(localUser));
 
-  setUser({
-    token: data.token,
-    role: data.user.role
-  });
+      setUser(localUser);
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  };
 
-  return data;
-};
-
-  // Logout handling for both Keycloak and local users
   const logout = () => {
     if (user?.isKeycloak) {
       keycloak.logout({ redirectUri: window.location.origin + '/login' });
     } else {
       authService.logout();
     }
-    setUser(null);
+    
     localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
+    setUser(null);
   };
-  // Return authentication state and actions to child components
+
   return (
     <AuthContext.Provider value={{ user, login, signup, logout, loginWithKeycloak, loading, isAuthenticated: !!user }}>
       {children}
@@ -86,5 +90,4 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom hook to access auth context
 export const useAuth = () => useContext(AuthContext);

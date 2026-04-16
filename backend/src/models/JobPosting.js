@@ -4,6 +4,7 @@ const jobPostingSchema = new mongoose.Schema(
     {
         employer_id: {
             type: mongoose.Schema.Types.Mixed,
+            ref: "User",
             required: true
         },
         title: {

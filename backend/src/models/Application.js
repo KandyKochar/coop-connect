@@ -9,6 +9,7 @@ const applicationSchema = new mongoose.Schema(
         },
         student_id: {
             type: mongoose.Schema.Types.Mixed,
+            ref: "User",
             required: true
         },
         status: {
