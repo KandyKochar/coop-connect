@@ -20,9 +20,18 @@ const EmployerLayout = ({ title, subtitle, actions, children }) => {
         </div>
 
         <nav className="employer-nav">
-          <NavLink to="/employer/dashboard" className="employer-nav-link">Overview</NavLink>
-          <NavLink to="/employer/jobs/create" className="employer-nav-link">Create Job</NavLink>
-          <NavLink to="/employer/jobs" className="employer-nav-link">Manage Jobs</NavLink>
+          <NavLink to="/employer/dashboard" className="employer-nav-link" end>
+            Overview
+          </NavLink>
+          <NavLink to="/employer/jobs/create" className="employer-nav-link">
+            Create Job
+          </NavLink>
+          <NavLink to="/employer/jobs" className="employer-nav-link" end>
+            Manage Jobs
+          </NavLink>
+          <NavLink to="/profile" className="employer-nav-link">
+            Company Profile
+          </NavLink>
         </nav>
 
         <div className="employer-sidebar-footer">
@@ -43,7 +52,6 @@ const EmployerLayout = ({ title, subtitle, actions, children }) => {
           {actions && <div className="page-header-actions">{actions}</div>}
         </header>
 
-        {/* This is what allows Member 2's page content to show up */}
         <div className="employer-content">
           {children} 
         </div>

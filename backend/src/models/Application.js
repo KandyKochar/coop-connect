@@ -12,6 +12,11 @@ const applicationSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
+        resume_id: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Document",
+            required: false
+        },
         status: {
             type: String,
             enum: ["SUBMITTED", "SHORTLISTED", "INTERVIEW", "OFFER", "ACCEPTED", "REJECTED"],

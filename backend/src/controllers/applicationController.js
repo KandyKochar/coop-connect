@@ -2,6 +2,7 @@ import Application from "../models/Application.js";
 import JobPosting from "../models/JobPosting.js";
 import ApplicationStatusHistory from "../models/ApplicationStatusHistory.js";
 import User from "../models/User.js";
+import Document from "../models/Document.js"; // New Import
 import mongoose from "mongoose";
 
 export const listApplications = async (req, res) => {
@@ -10,108 +11,80 @@ export const listApplications = async (req, res) => {
         const { jobId } = req.query;
 
         if (req.user.role === "STUDENT") {
-            applications = await Application.find({ student_id: req.user.id }).populate("job_id");
+            applications = await Application.find({ student_id: req.user.id })
+                .populate("job_id")
+                .populate({ path: "resume_id", select: "fileName" });
         } else if (req.user.role === "EMPLOYER") {
             const jobs = await JobPosting.find({ employer_id: req.user.id });
             const jobIds = jobs.map(job => job._id);
             const filters = { job_id: { $in: jobIds } };
 
-            if (jobId) {
-                const ownsRequestedJob = jobIds.some(id => id.toString() === jobId);
-                if (!ownsRequestedJob) {
-                    return res.status(403).json({ message: "Not authorized to view applicants for this job" });
-                }
+            if (jobId && jobId !== 'undefined') { 
                 filters.job_id = jobId;
             }
 
-            const applicationDocs = await Application.find(filters).populate("job_id");
+            const applicationDocs = await Application.find(filters)
+                .populate("job_id")
+                .populate("resume_id");
+            
             const studentIds = [
-                ...new Set(applicationDocs.map((application) => application.student_id?.toString()).filter(Boolean))
+                ...new Set(applicationDocs
+                    .map(app => app.student_id?.toString())
+                    .filter(id => id && id !== "undefined")) 
             ];
-            const validStudentIds = studentIds.filter((id) => mongoose.Types.ObjectId.isValid(id));
-            const students = await User.find({ _id: { $in: validStudentIds } }).select("name email");
-            const studentMap = new Map(
-                students.map((student) => [student._id.toString(), student])
-            );
+            
+            const users = await User.find({ _id: { $in: studentIds } }).select("name email");
+            const userMap = new Map(users.map(u => [u._id.toString(), u]));
 
-            applications = applicationDocs.map((application) => {
-                const appObject = application.toObject();
-                appObject.student_id = studentMap.get(application.student_id?.toString()) || {
-                    _id: application.student_id,
-                    name: "Student",
-                    email: "Unavailable"
-                };
-                return appObject;
-            });
-        } else {
-            const applicationDocs = await Application.find().populate("job_id");
-            const studentIds = [
-                ...new Set(applicationDocs.map((application) => application.student_id?.toString()).filter(Boolean))
-            ];
-            const validStudentIds = studentIds.filter((id) => mongoose.Types.ObjectId.isValid(id));
-            const students = await User.find({ _id: { $in: validStudentIds } }).select("name email");
-            const studentMap = new Map(
-                students.map((student) => [student._id.toString(), student])
-            );
-
-            applications = applicationDocs.map((application) => {
-                const appObject = application.toObject();
-                appObject.student_id = studentMap.get(application.student_id?.toString()) || {
-                    _id: application.student_id,
-                    name: "Student",
-                    email: "Unavailable"
-                };
-                return appObject;
+            applications = applicationDocs.map(app => {
+                const appObj = app.toObject();
+                const sid = app.student_id?.toString();
+                appObj.student_id = userMap.get(sid) || { _id: sid, name: "Unknown Student" };
+                return appObj;
             });
         }
-
-        res.status(200).json(applications);
+        res.status(200).json(applications || []);
     } catch (error) {
-        res.status(500).json({ message: "Error fetching applications" });
+        console.error("CRITICAL ERROR IN listApplications:", error);
+        res.status(500).json({ message: "Internal Server Error", error: error.message });
     }
 };
 
 export const createApplication = async (req, res) => {
     try {
-        const { job_id } = req.body;
+        const { jobId, resumeId } = req.body; 
+        const studentId = req.user.id;
 
-        const job = await JobPosting.findById(job_id);
-
-        if (!job) {
-            return res.status(404).json({ message: "Job not found" });
+        const job = await JobPosting.findById(jobId);
+        if (!job || job.status !== "ACTIVE") {
+            return res.status(400).json({ message: "Only ACTIVE jobs accept applications." });
         }
 
-        if (job.status !== "ACTIVE") {
-            return res.status(400).json({ message: "Can only apply to ACTIVE jobs" });
+        const existingApp = await Application.findOne({ job_id: jobId, student_id: studentId });
+        if (existingApp) {
+            return res.status(400).json({ message: "You have already applied for this job." });
         }
 
-        if (new Date(job.deadline) < new Date()) {
-            return res.status(400).json({ message: "Deadline has passed" });
+        if (!resumeId) {
+            return res.status(400).json({ message: "A resume must be selected to apply." });
         }
 
-        const existingApplication = await Application.findOne({
-            job_id,
-            student_id: req.user.id
-        });
-
-        if (existingApplication) {
-            return res.status(400).json({ message: "You already applied to this job" });
-        }
-
-        const application = await Application.create({
-            job_id,
-            student_id: req.user.id,
+        const application = new Application({
+            job_id: jobId,
+            student_id: studentId,
+            resume_id: resumeId,
             status: "SUBMITTED"
         });
 
+        const savedApplication = await application.save();
+
         await ApplicationStatusHistory.create({
-            application_id: application._id,
-            previous_status: null,
+            application_id: savedApplication._id,
             new_status: "SUBMITTED",
-            changed_by: req.user.id
+            changed_by: studentId
         });
 
-        res.status(201).json(application);
+        res.status(201).json(savedApplication);
     } catch (error) {
         res.status(500).json({ message: "Error creating application" });
     }
@@ -122,30 +95,8 @@ export const updateApplicationStatus = async (req, res) => {
         const { applicationId } = req.params;
         const { status } = req.body;
 
-        const allowedTransitions = {
-            SUBMITTED: ["SHORTLISTED", "REJECTED"],
-            SHORTLISTED: ["INTERVIEW", "REJECTED"],
-            INTERVIEW: ["OFFER", "REJECTED"],
-            OFFER: ["ACCEPTED", "REJECTED"],
-            ACCEPTED: [],
-            REJECTED: []
-        };
-
-        const application = await Application.findById(applicationId).populate("job_id");
-
-        if (!application) {
-            return res.status(404).json({ message: "Application not found" });
-        }
-
-        if (application.job_id.employer_id.toString() !== req.user.id) {
-            return res.status(403).json({ message: "Not authorized to update this application" });
-        }
-
-        if (!allowedTransitions[application.status].includes(status)) {
-            return res.status(400).json({
-                message: `Invalid application status transition from ${application.status} to ${status}`
-            });
-        }
+        const application = await Application.findById(applicationId);
+        if (!application) return res.status(404).json({ message: "Not found" });
 
         const previousStatus = application.status;
         application.status = status;
@@ -160,40 +111,20 @@ export const updateApplicationStatus = async (req, res) => {
 
         res.status(200).json(application);
     } catch (error) {
-        res.status(500).json({ message: "Error updating application status" });
+        res.status(500).json({ message: "Error updating status" });
     }
 };
 
 export const getApplicationStatusHistory = async (req, res) => {
     try {
         const { applicationId } = req.params;
-
         const application = await Application.findById(applicationId).populate("job_id");
 
-        if (!application) {
-            return res.status(404).json({ message: "Application not found" });
-        }
+        if (!application) return res.status(404).json({ message: "Not found" });
 
-        if (
-            req.user.role === "STUDENT" &&
-            application.student_id.toString() !== req.user.id
-        ) {
-            return res.status(403).json({ message: "Not authorized to view this application history" });
-        }
-
-        if (
-            req.user.role === "EMPLOYER" &&
-            application.job_id.employer_id.toString() !== req.user.id
-        ) {
-            return res.status(403).json({ message: "Not authorized to view this application history" });
-        }
-
-        const history = await ApplicationStatusHistory.find({
-            application_id: applicationId
-        }).sort({ changed_at: 1 });
-
+        const history = await ApplicationStatusHistory.find({ application_id: applicationId }).sort({ changed_at: 1 });
         res.status(200).json(history);
     } catch (error) {
-        res.status(500).json({ message: "Error fetching application status history" });
+        res.status(500).json({ message: "Error fetching history" });
     }
 };

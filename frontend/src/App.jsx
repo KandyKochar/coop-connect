@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 // Components
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
-import EmployerLayout from "./components/EmployerLayout"; // FIX: Points to components/ folder
+import EmployerLayout from "./components/EmployerLayout";
 
 // Pages
 import Login from "./pages/Login";
@@ -18,9 +18,10 @@ import ApplyJob from "./pages/ApplyJob";
 import CreateJob from "./pages/CreateJob";
 import ManageJobs from "./pages/ManageJobs";
 import Applicants from "./pages/Applicants";
+import Profile from "./pages/Profile";
+import ManageDocuments from "./pages/ManageDocuments";
 import "./App.css";
 
-// Layout for Logged-In Users
 const AuthenticatedLayout = () => {
   const { user, loading } = useAuth();
   
@@ -29,12 +30,10 @@ const AuthenticatedLayout = () => {
 
   const isEmployer = user.role === 'EMPLOYER';
 
-  // If Employer, don't show Navbar and don't add the top-margin wrapper
   if (isEmployer) {
     return <Outlet />; 
   }
 
-  // Students and Admins still get the unified Navbar and top spacing
   return (
     <div className="app-container">
       <Navbar />
@@ -50,16 +49,20 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           
-          {/* Protected Area */}
           <Route element={<AuthenticatedLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
             
-            {/* Student Routes */}
+            <Route path="/documents" element={
+              <ProtectedRoute allowedRoles={["STUDENT"]}>
+                <ManageDocuments />
+              </ProtectedRoute>
+            } />
+
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:id/apply" element={
               <ProtectedRoute allowedRoles={["STUDENT"]}>
@@ -68,38 +71,17 @@ function App() {
             } />
             <Route path="/applications" element={<Applications />} />
 
-            {/* Admin Routes */}
             <Route path="/admin" element={
               <ProtectedRoute allowedRoles={["ADMIN"]}>
                 <AdminDashboard />
               </ProtectedRoute>
             } />
 
-            {/* Employer Routes */}
-            <Route 
-              path="/employer/dashboard" 
-              element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><EmployerDashboard /></ProtectedRoute>} 
-            />
-
-            <Route 
-              path="/employer/jobs/create" 
-              element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><CreateJob /></ProtectedRoute>} 
-            />
-
-            <Route 
-              path="/employer/jobs/:jobId/edit" 
-              element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><CreateJob /></ProtectedRoute>} 
-            />
-
-            <Route 
-              path="/employer/jobs" 
-              element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><ManageJobs /></ProtectedRoute>} 
-            />
-
-            <Route 
-              path="/employer/jobs/:jobId/applicants" 
-              element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><Applicants /></ProtectedRoute>} 
-            />
+            <Route path="/employer/dashboard" element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><EmployerDashboard /></ProtectedRoute>} />
+            <Route path="/employer/jobs/create" element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><CreateJob /></ProtectedRoute>} />
+            <Route path="/employer/jobs/:jobId/edit" element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><CreateJob /></ProtectedRoute>} />
+            <Route path="/employer/jobs" element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><ManageJobs /></ProtectedRoute>} />
+            <Route path="/employer/jobs/:jobId/applicants" element={<ProtectedRoute allowedRoles={["EMPLOYER"]}><Applicants /></ProtectedRoute>} />
           </Route>
         </Routes>
       </Router>
