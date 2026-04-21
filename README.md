@@ -1,89 +1,155 @@
 # Co-op Application Tracker
-A full-stack application for managing co-op placements with role-based authentication and secure data handling.
+
+A full-stack application for managing co-op placements with role-based authentication, professional document management, and secure data handling.
+
+---
+
+## Project Overview
+
+This platform streamlines the recruitment lifecycle for students and employers. It features a centralized hub for job postings, a **Document Locker** for resume management, and interactive candidate previews for employers.
+
+The system enforces strict security through local JWT and Keycloak SSO integration.
+
+---
 
 ## Features
-- **Multi-Role Authentication**: Secure login and signup for Students, Employers, and Admins.
-- **Role-Based Access Control (RBAC)**: Frontend and backend protection ensuring users only access authorized data.
-- **Job Management**: Employers can post and manage jobs. Students can browse "ACTIVE" listings.
-- **Application Tracking**: Full lifecycle tracking of co-op applications with status history.
-- **Admin Governance**: Systemwide oversight, including the ability to toggle user account status.
+
+- **Multi-Role Authentication**: Secure access for Students, Employers, and Admins via JWT or Keycloak.
+- **Document Management**: Students can upload and manage resumes; employers can download them directly.
+- **Employer Candidate Preview**: Interactive modal to review student profiles (GPA, Skills, Bio).
+- **Application Tracking**: Full lifecycle tracking with status history (e.g., Shortlisted, Interview, Offer).
+- **Admin Governance**: System-wide control, including toggling user account status.
+
+---
 
 ## Tech Stack
-- **Frontend**: React 18, Vite, React Router v6, Axios
-- **Backend**: Node.js, Express
-- **Database**: MongoDB with Mongoose (7 collections defined)
-- **Security**: JWT for session management and Bcrypt for password hashing
+
+- **Frontend**: React 18, Vite, React Router v6, Axios  
+- **Backend**: Node.js, Express, Multer  
+- **Database**: MongoDB with Mongoose  
+  - Collections: User, Student, Employer, Job, Application, History, Document  
+- **Security**: JWT, Bcrypt, Keycloak  
+
+---
 
 ## Project Structure
-```
+
+```bash
 co-op-website/
-├── backend/            # Express API, Mongoose Models, JWT Middleware
+├── backend/            # Express API, Mongoose Models, /uploads storage
 ├── frontend/           # React SPA, AuthContext, Protected Routes
-├── keycloak/           # Contains realm-export.json for SSO setup
+├── keycloak/           # Realm configuration (realm-export.json)
 ├── start-app.bat       # Windows automation script
+├── seed-all.bat        # Database seeding script
+├── .env.example        # Environment template
 └── README.md
 ```
 
-## Getting Started
-### 1. Environment Setup
-Create a `.env` file in the `/backend` folder. This file is required for the server to connect to the database and handle security.
+---
 
-Add the following variables to the file:
-- `MONGODB_URI=mongodb://localhost:27017/coop-tracker` (or your Atlas URI)
-- `JWT_SECRET=your_random_secret_string_here`
-- `PORT=3000`
-- `KC_URL=http://localhost:8080`
-- `KC_REALM=coop-tracker-realm`
-- `KC_CLIENT_ID=coop-tracker-app`
+## Environment Configuration
 
-### 2. Keycloak Setup
-To evaluate the delegated authentication:
-1. **Install Keycloak:** Download and unzip Keycloak to `C:\Keycloak`
-2. **Import Realm:**
-- Launch Keycloak using the `start-app.bat` or `kc.bat start-dev`
-- Log into the Admin console at `http://localhost:8080`
-- Go to Manage Realms -> Create Realm -> Browse and select the `keycloak/realm-export.json` file provided in this repository.
-3. **Create Test User:** Inside the coop-tracker-realm, create a user and assign them the **STUDENT**, **EMPLOYER** or **ADMIN** role in the Role Mapping tab to test delegated access.
+This project uses a `.env` file in the root directory.
 
-### 3. Installation & Launch
+### Setup
+Copy `.env.example` into a new file:
+```bash
+cp .env.example .env
+```
 
-#### Option A: Automated (Windows Only)
-Run the root-level script to install dependencies and start both servers:
+### Security Note
+In production, `.env` files should be added to `.gitignore` to prevent secret leakage.
 
+### Required Variables
+```env
+MONGODB_URI=mongodb://localhost:27017/coop-tracker
+KC_URL=http://localhost:8080
+JWT_SECRET=<development_secret>
+```
+
+---
+
+## Setup Instructions
+
+### 1. Keycloak Setup
+1. Open Keycloak Admin Console at `http://localhost:8080`
+2. Navigate to **Manage Realms -> Create Realm**
+3. Import:
+   ```
+   keycloak/realm-export.json
+   ```
+4. Create test users and assign roles:
+   - STUDENT
+   - EMPLOYER
+   - ADMIN
+
+---
+
+### 2. Installation & Launch
+
+#### Option A: Automated (Windows)
 ```bash
 start-app.bat
 ```
 
-#### Option B: Manual (Mac/Linux/Universal)
-If you are not on Windows, open two separate terminals and run the following:
+#### Option B: Manual (Universal)
 
-**Terminal 1: Backend**
+**Backend**
 ```bash
 cd backend
 npm install
 node server.js
 ```
 
-**Terminal 2: Frontend**
+**Frontend**
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-- Backend API: Running on port 3000  
-- Frontend (Vite): Running on port 5173  
+---
 
 ### 3. Database Seeding
-To populate the system with test data for evaluation, run the following in the `/backend` folder:
 
+Run:
 ```bash
-node seedJobs.js
+seed-all.bat
 ```
 
-This inserts initial "ACTIVE" job postings linked to an employer.
+### Default Credentials
+- **Admin**: admin@example.com  
+- **Employer**: jane@techcorp.com  
+- **Student**: john@university.edu  
+- **Password**: password123  
+
+---
+
+## Deployment Details
+
+### Docker Deployment
+```bash
+docker-compose up --build
+```
+
+This launches:
+- Frontend container  
+- Backend container  
+- MongoDB container  
+
+All services communicate on a shared Docker network.
+
+---
 
 ## Compliance
-- **Database**: Implemented 6+ MongoDB collections with relational links (User → Student/Employer)
-- **Security**: Enforced role based access at both the UI and API levels
-- **Validation**: Backend enforced business rules, including application deadline checks and status based filtering
+
+### Database
+- 7 Mongoose collections with relational links  
+
+### Security
+- RBAC enforced at UI and API levels  
+
+### Validation
+- File type validation (PDF, DOCX)  
+- Application deadlines enforced  
+- Status transition rules enforced  
